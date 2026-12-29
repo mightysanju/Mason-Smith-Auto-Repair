@@ -98,3 +98,9 @@ test('customers can cancel, which frees the slot', async () => {
   assert.equal((await call('POST', `/api/bookings/${booking.token}/cancel`)).body.status, 'cancelled');
   assert.ok(slots.findSlot(b.start).free);
 });
+
+test('health check answers and the privacy page is served and listed', async () => {
+  assert.equal(await (await fetch(base + '/healthz')).text(), 'ok');
+  assert.match(await (await fetch(base + '/privacy')).text(), /What we collect/);
+  assert.match(await (await fetch(base + '/sitemap.xml')).text(), /\/privacy</);
+});

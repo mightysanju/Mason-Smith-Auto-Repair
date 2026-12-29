@@ -70,6 +70,7 @@ main.sub, .simple main { min-height: 70vh; background: radial-gradient(min(60rem
 .menu { display: none; position: relative; } .menu summary { display: flex; align-items: center; min-height: 48px; padding: 0 .2rem 0 1rem; font-weight: 650; cursor: pointer; list-style: none; } .menu summary::-webkit-details-marker { display: none; }
 .menu summary::after { content: ''; width: 20px; height: 12px; margin-left: .6rem; border-block: 2px solid; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; } .menu[open] summary::after { height: 7px; background: none; }
 .top .menu nav { position: absolute; right: 0; top: calc(100% + 6px); display: grid; gap: 0; width: min(290px, 100vw - 2rem); padding: .4rem 1.1rem; background: #0f1213; border: 1px solid #2d3437; border-radius: 8px; box-shadow: 0 24px 50px #000; } .menu nav a { display: flex; align-items: center; min-height: 50px; font-size: 1.05rem; } .menu nav a + a { border-top: 1px solid var(--line); }
+.prose > :is(p, address) { max-width: 66ch; color: #c3ccce; } .prose h2 { margin: 2rem 0 .5rem; font-size: 1.5rem; } .prose address { margin-top: .8rem; }
 @media (max-width: 1000px) { .top nav { display: none; } .top .tel { margin-left: auto; } .menu { display: block; } .top { min-height: 58px; padding-block: .3rem; } #tireList li { grid-template-columns: 1fr auto; } #tireList .fits { grid-column: 1/-1; } }
 @media (max-width: 760px) {
   html { scroll-padding-top: 58px; } .wrap { width: calc(100% - 2.25rem); } .band { padding: 2.75rem 0; } .head { margin-bottom: 1.4rem; gap: .6rem; }

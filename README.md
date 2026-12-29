@@ -37,13 +37,27 @@ Gmail read access is a "restricted" Google permission. While the OAuth client is
 
 Each enquiry and booking has a reference such as `[MS-EAB12CD]` in the subject. The shop's notice has the customer as its reply address, so replying from the inbox goes straight to them. Once a minute the site reads the connected mailbox for those references and files both sides of the conversation in Messages.
 
-## Before going live
+## Putting it online
 
-- Host it over HTTPS and set `BASE_URL` (all canonical, share and sitemap addresses use it) and `SETUP_CODE`.
-- Submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
-- Back up `data/`, including `secret.key`, which decrypts the saved connections.
-- Behind a proxy, set Express `trust proxy` so per-visitor limits work.
-- Add a privacy policy.
+[render.yaml](render.yaml) describes the hosting for Render: one small web service in Ohio with a 1 GB disk mounted at `data/`. The free plan can't hold a disk, and without one every booking is lost on restart.
+
+1. Create a Render account and add a payment method.
+2. Open https://render.com/deploy?repo=https://github.com/mightysanju/Mason-Smith-Auto-Repair and approve the setup.
+3. When it is live, open the service, then Environment, and copy `SETUP_CODE`.
+4. Go to `/admin/` on the new address and create the owner password with that code.
+
+Every push to `main` updates the site, with a few seconds of downtime. A new site starts with an empty database: bookings, banners and settings made on another computer do not come along.
+
+**Your own domain:** add it under Settings, Custom Domains, follow the DNS steps, then set `BASE_URL` to `https://your-domain` under Environment. Until then the site uses its `onrender.com` address and asks search engines not to list it.
+
+**After launch**
+
+- Submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools, once the real domain works.
+- For Google or Microsoft sign-in, add the client ID and secret under Environment and register the redirect address shown in Admin, Connections.
+- Have the owner read `/privacy` (text in `views/privacy.html`) and confirm it matches how the shop works.
+- Render copies the disk once a day and keeps each copy for seven days. Anything older needs your own backup of `data/`, including `secret.key`, which decrypts the saved connections.
+
+**Another host:** it needs Node 22, HTTPS and a permanent folder for `DATA_DIR`. Set `NODE_ENV=production`, `BASE_URL`, `SETUP_CODE` and `TRUST_PROXY`.
 
 ## Editing the 3D wheel
 

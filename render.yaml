@@ -1,0 +1,21 @@
+# Hosting setup for Render (https://render.com). Bookings live on the disk, so they survive restarts and updates.
+services:
+  - type: web
+    name: mason-smith-auto-repair
+    runtime: node
+    region: ohio
+    plan: 0.5c-512mb
+    numInstances: 1
+    buildCommand: npm ci --omit=dev && npm run build
+    startCommand: node --experimental-sqlite --no-warnings server.js
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    disk:
+      name: shop-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
+    envVars:
+      # Needed once, to create the owner password. Render makes it up; read it under Environment.
+      - key: SETUP_CODE
+        generateValue: true
+      # Later, under Environment: BASE_URL (your own domain), GOOGLE_CLIENT_ID and the others in .env.example.

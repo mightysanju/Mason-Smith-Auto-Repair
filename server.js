@@ -14,8 +14,15 @@ import { llms, render, sitemap } from './lib/render.js';
 export const app = express();
 const PORT = process.env.PORT || 4310;
 app.disable('x-powered-by');
+const LIVE = process.env.NODE_ENV === 'production', HTTPS = P.BASE.startsWith('https');
+// A host's temporary address should not compete with the shop's real domain in search results.
+const TEMPORARY = new URL(P.BASE).hostname.endsWith('.onrender.com');
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
+// Render sits behind Cloudflare, which overwrites this header, so visitors can't fake it.
+const visitor = req => (process.env.RENDER && req.get('cf-connecting-ip')) || req.ip;
+app.get('/healthz', (req, res) => { get('SELECT 1 AS ok'); res.type('text/plain').send('ok'); });
 app.use((req, res, next) => {
-  res.set({ 'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'", 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+  res.set({ 'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'", 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', ...(HTTPS && { 'Strict-Transport-Security': 'max-age=15552000' }), ...(TEMPORARY && { 'X-Robots-Tag': 'noindex' }) });
   // Browsers always send Origin on cross-site writes. Refuse any that is not this site.
   const o = req.get('origin');
   if (req.method !== 'GET' && o && o !== P.BASE && new URL(o === 'null' ? 'http://null' : o).host !== req.get('host')) return res.status(403).json({ error: 'Cross-site request refused' });
@@ -28,7 +35,7 @@ app.use('/vendor/saira', express.static('node_modules/@fontsource-variable/saira
 const clean = (from, to) => app.get(from, (req, res) => res.redirect(301, to));
 clean('/index.html', '/'); clean('/favicon.ico', '/icon-192.png');
 const page = name => (req, res) => { if (req.path.length > 1 && req.path.endsWith('/')) return res.redirect(301, req.path.replace(/\/+$/, '')); res.set('Cache-Control', 'no-cache').type('html').send(render(name, siteData())); };
-app.get('/', page('home')); app.get('/services', page('services'));
+app.get('/', page('home')); app.get('/services', page('services')); app.get('/privacy', page('privacy'));
 app.get('/tires', (req, res) => content().show.tires ? page('tires')(req, res) : res.redirect('/services'));
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(sitemap(contentDate())));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /calendar/\n\nSitemap: ${P.BASE}/sitemap.xml\n`));
@@ -50,7 +57,7 @@ const email = (v, need = true) => {
 };
 const hits = new Map();
 const limit = (n, mins) => (req, res, next) => {
-  const k = req.path + req.ip, t = Date.now(), h = (hits.get(k) || []).filter(x => t - x < mins * 60e3);
+  const k = req.path + visitor(req), t = Date.now(), h = (hits.get(k) || []).filter(x => t - x < mins * 60e3);
   if (h.length >= n) return res.status(429).json({ error: 'Too many tries. Wait a few minutes, or call us.' });
   hits.set(k, [...h, t]); next();
 };
@@ -151,9 +158,9 @@ const signIn = (req, res) => {
   const t = token(32), age = 14 * 864e5;
   run('DELETE FROM sessions WHERE expires<?', Date.now());
   run('INSERT INTO sessions VALUES(?,?)', sha(t), Date.now() + age);
-  res.cookie('ms_admin', t, { httpOnly: true, sameSite: 'lax', secure: P.BASE.startsWith('https'), maxAge: age, path: '/' });
+  res.cookie('ms_admin', t, { httpOnly: true, sameSite: 'lax', secure: HTTPS, maxAge: age, path: '/' });
 };
-const isLocal = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.get('x-forwarded-for');
+const isLocal = req => !LIVE && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.get('x-forwarded-for');
 app.get('/api/admin/session', (req, res) => res.json({ signedIn: signedIn(req), needsSetup: !kv('admin'), needsCode: !isLocal(req), shopName: content().shopName }));
 app.post('/api/admin/setup', limit(10, 10), (req, res) => {
   if (kv('admin')) throw new Bad('The owner account already exists', 409);
@@ -302,5 +309,11 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((req, res) => res.status(404).type('html').send(render('missing', siteData(), { path: '/404', title: `Page not found | ${content().shopName}`, description: 'This page does not exist.', noindex: true })));
 app.use((e, req, res, next) => { if (!e.status || e.status >= 500) console.error(e); res.status(e.status || 500).json({ error: e.status ? e.message : 'Something went wrong on our side', ...e.extra }); });
 
-if (process.env.NODE_ENV !== 'test') { S.startSync(); app.listen(PORT, () => console.log(`Site: ${P.BASE}\nAdmin: ${P.BASE}/admin/`)); }
+if (process.env.NODE_ENV !== 'test') {
+  S.startSync();
+  const web = app.listen(PORT, () => console.log(`Site: ${P.BASE}\nAdmin: ${P.BASE}/admin/`));
+  // Hosts ask politely before an update: finish open requests, then close the database cleanly.
+  const stop = () => { const end = () => { try { db.close(); } finally { process.exit(0); } }; web.close(end); web.closeIdleConnections(); setTimeout(end, 8000).unref(); };
+  process.once('SIGTERM', stop); process.once('SIGINT', stop);
+}
 export { db };
