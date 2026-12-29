@@ -12,7 +12,8 @@
     "links": "node tools/check-links.mjs",
     "test": "node --experimental-sqlite --no-warnings --test test/shop.test.js",
     "build": "node tools/build.mjs",
-    "prestart": "npm run -s build"
+    "prestart": "npm run -s build",
+    "static": "node --experimental-sqlite --no-warnings tools/static.mjs"
   },
   "dependencies": {
     "@fontsource-variable/saira": "^6.0.1",

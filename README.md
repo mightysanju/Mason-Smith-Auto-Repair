@@ -59,6 +59,12 @@ Every push to `main` updates the site, with a few seconds of downtime. A new sit
 
 **Another host:** it needs Node 22, HTTPS and a permanent folder for `DATA_DIR`. Set `NODE_ENV=production`, `BASE_URL`, `SETUP_CODE` and `TRUST_PROXY`.
 
+## Static showcase (this branch)
+
+The `showcase` branch adds a version that any static host can serve. `npm run static` writes it to `dist/`, and [netlify.toml](netlify.toml) tells Netlify to do that by itself. To try it locally, run `node tools/serve-static.mjs` and open http://localhost:4320.
+
+Booking, forms and the admin panel run inside the visitor's own browser with made-up customers. Nothing reaches the shop, no email is sent, and nobody else sees the changes. Every page says so, and search engines are asked not to list it. For a site that takes real bookings, use the `main` branch on a Node host.
+
 ## Editing the 3D wheel
 
 Edit `public/wheel.js`. `npm start` packs it into `public/wheel.min.js` (or run `npm run build`), so phones download only the 3D code the page uses.

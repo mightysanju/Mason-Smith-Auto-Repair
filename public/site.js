@@ -46,7 +46,7 @@ form($('#bookForm'), async f => {
   catch (e) { if (e.status === 409) { slot = null; $('#tWhen').textContent = 'Pick a time'; picker.clear(); } throw e; }
   const done = $('#done');
   done.replaceChildren(h('div', { class: 'thead' }, h('b', {}, 'You’re booked'), h('span', {}, b.ref)), h('p', { class: 'big' }, b.when), h('p', {}, `${b.service}. Bring your vehicle to ${c.address}.`),
-    h('p', {}, b.emailed ? `We’ve sent a confirmation to ${f.email}.` : 'Save this to your calendar now, and keep the link below to change it.'),
+    b.demo && h('p', {}, h('b', {}, 'This is a demo. The shop has not received this booking.')), h('p', {}, b.emailed ? `We’ve sent a confirmation to ${f.email}.` : 'Save this to your calendar now, and keep the link below to change it.'),
     h('h3', {}, 'Add to your calendar'), calendarButtons(b), h('a', { href: `/manage.html?t=${b.token}` }, 'Change or cancel this appointment'));
   done.hidden = false; requestAnimationFrame(() => { $('#flip').classList.add('on'); done.focus({ preventScroll: true }); if (phone.matches) $('#flip').scrollIntoView(); }); picker.clear();
 });
@@ -55,10 +55,10 @@ form($('#bookForm'), async f => {
 if ($('.stars')) for (let i = 5; i; i--) $('.stars').append(h('input', { type: 'radio', name: 'rating', value: i, id: `s${i}` }), h('label', { for: `s${i}`, 'aria-label': `${i} star${i > 1 ? 's' : ''}` }, '★'));
 form($('#reviewForm'), async f => {
   const r = await api('/reviews', 'POST', f);
-  $('#reviewForm').replaceChildren(h('h3', {}, 'Thank you'), h('p', {}, 'Your review will show here once the shop has checked it. If you have a minute, it helps to post it on Google too.'), h('a', { class: 'btn', href: r.googleUrl, target: '_blank', rel: 'noopener' }, 'Review us on Google'));
+  $('#reviewForm').replaceChildren(h('h3', {}, 'Thank you'), h('p', {}, r.demo ? 'This is a demo, so the shop won’t see it. On the full site the owner checks each review first. You can post a real one on Google.' : 'Your review will show here once the shop has checked it. If you have a minute, it helps to post it on Google too.'), h('a', { class: 'btn', href: r.googleUrl, target: '_blank', rel: 'noopener' }, 'Review us on Google'));
 });
 
-form($('#askForm'), async f => { await api('/enquiries', 'POST', f); $('#askForm').replaceChildren(h('h3', {}, 'Question sent'), h('p', {}, `We’ll reply to ${f.email}. If it’s urgent, call ${c.phone}.`)); });
+form($('#askForm'), async f => { const r = await api('/enquiries', 'POST', f); $('#askForm').replaceChildren(h('h3', {}, 'Question sent'), h('p', {}, r.demo ? `This is a demo. The shop has not received your question, so call ${c.phone}.` : `We’ll reply to ${f.email}. If it’s urgent, call ${c.phone}.`)); });
 
 /* the wheel */
 if ($('#stage')) (async () => {
