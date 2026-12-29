@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "site", "runtimeExecutable": "npm", "runtimeArgs": ["start"], "port": 4310 },
+    { "name": "site-test", "runtimeExecutable": "sh", "runtimeArgs": ["-c", "PORT=4311 BASE_URL=http://localhost:4311 DATA_DIR=./data/test npm start"], "port": 4311 }
+  ]
+}

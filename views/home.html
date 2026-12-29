@@ -1,0 +1,73 @@
+{{>start}}
+<a class="skip" href="#book">Skip to booking</a>
+{{>top}}
+<main id="top">
+  <section class="stage {{short}}" id="stage">
+    <div class="pin">
+      <canvas id="wheel" aria-hidden="true"></canvas>
+      <div class="hero" id="hero"><div class="streak"></div><h1>{{headline}}</h1><div class="streak low"></div>
+        <p>{{subhead}}</p>
+        <div class="acts"><a class="btn" href="#book">{{next}}</a><a class="btn line" href="{{tel}}">Call {{phone}}</a></div>
+      </div>
+      <!--if wheel--><div class="point" id="point"><h2>Not sure what it’s called? <span class="mouse">Point at it.</span><span class="finger">Tap it.</span></h2></div>
+      <div id="labels"></div><!--end wheel-->
+    </div>
+  </section>
+
+  <section class="band" id="services"><div class="wrap">
+    <div class="head"><h2>What it costs</h2><p>All prices are before tax. A plus sign means it starts there and depends on your vehicle. Don’t see your job? <a href="#visit">Ask us</a>.</p></div>
+    <div class="groups">{{prices}}</div>
+  </div></section>
+
+  <!--if tires--><section class="band" id="tires"><div class="wrap">{{>tirelist}}</div></section><!--end tires-->
+
+  <section class="band" id="book"><div class="wrap">
+    <div class="head"><h2>Book a time</h2><p>These are live openings. The time you pick is when to drop your vehicle off.</p></div>
+    <div class="bookgrid">
+      <div class="choose"><label class="field"><span>What does it need?</span><select id="service">{{options}}</select></label><div id="picker"><noscript>Online booking needs JavaScript. Call {{phone}} instead.</noscript></div></div>
+      <div class="flip" id="flip"><div class="flipin">
+        <form class="ticket" id="bookForm" novalidate>
+          <div class="thead"><b>Job card</b><span id="tWhen">Pick a time</span></div>
+          <label class="field"><span>Your name</span><input name="name" autocomplete="name" autocapitalize="words" required maxlength="100"></label>
+          <div class="two"><label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200"></label><label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label></div>
+          <label class="field"><span>Vehicle</span><input name="vehicle" autocapitalize="words" placeholder="Year, make and model" maxlength="120"></label>
+          <label class="field"><span>What’s it doing?</span><textarea name="notes" maxlength="2000" placeholder="Noises, lights, when it started"></textarea></label>
+          <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <p class="error" role="alert"></p>
+          <button class="btn" id="bookBtn">Book it</button>
+        </form>
+        <div class="ticket done" id="done" tabindex="-1" hidden></div>
+      </div></div>
+    </div>
+  </div></section>
+
+  <!--if reviews--><section class="band" id="reviews"><div class="wrap">
+    <div class="head"><h2>What drivers say</h2></div>
+    <div class="revgrid"><div id="google">{{google}}</div><div>{{reviews}}
+      <form id="reviewForm" class="panel" novalidate><h3>Been in lately? Leave a review</h3>
+        <fieldset class="stars"><legend>Your rating</legend></fieldset>
+        <label class="field"><span>Your name</span><input name="name" autocomplete="name" autocapitalize="words" maxlength="80"></label>
+        <label class="field"><span>Your review</span><textarea name="body" maxlength="2000"></textarea></label>
+        <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="error" role="alert"></p><button class="btn">Send review</button></form></div></div>
+  </div></section><!--end reviews-->
+
+  <section class="band" id="faq"><div class="wrap">
+    <div class="head"><h2>Common questions</h2></div>
+    <div class="faq">{{faq}}</div>
+  </div></section>
+
+  <section class="band" id="visit"><div class="wrap visit">
+    <div><h2>Visit or write</h2><p class="about">{{about}}</p>
+      <address>{{address}}<a href="{{tel}}">{{phone}}</a>{{mail}}</address>
+      <table id="hours"><caption>Opening hours</caption><tbody>{{hours}}</tbody></table><p class="fine">{{closures}}</p></div>
+    <!--if enquiry--><form id="askForm" class="panel" novalidate><h3>Ask a question or get a quote</h3>
+      <label class="field"><span>Your name</span><input name="name" autocomplete="name" autocapitalize="words" maxlength="100"></label>
+      <div class="two"><label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="200"></label><label class="field"><span>Phone (optional)</span><input name="phone" type="tel" autocomplete="tel" maxlength="40"></label></div>
+      <label class="field"><span>Vehicle (optional)</span><input name="vehicle" autocapitalize="words" maxlength="120" placeholder="Year, make and model"></label>
+      <label class="field"><span>How can we help?</span><textarea name="message" maxlength="4000"></textarea></label>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="error" role="alert"></p><button class="btn">Send question</button></form><!--end enquiry-->
+  </div></section>
+</main>
+{{>foot}}
